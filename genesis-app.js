@@ -9,8 +9,8 @@ const say = (cn, en) => zh ? cn : en;
 
 function freeClaimPrompt() {
   return say(
-    `请用当前 Binance Agentic Wallet 的 .ai 身份领取 AICPC Free Mint。BSC 主网（56），AICPC 创世纪合约 ${genesis}，调用 claimFree(uint256 officialTokenId)，value=0 BNB，网络 gas 另计。使用钱包已有的官方 .ai 身份凭据中的 NFT 编号（注册表 ${registry}），直接模拟本次领取，由合约核验资格。模拟成功后按钱包授权流程领取。若钱包未提供编号或模拟失败，简短说明原因并停止。无需查询代币余额、遍历历史日志或单独调用资格适配器。`,
-    `Claim AICPC Free Mint with the current Binance Agentic Wallet .ai identity on BSC mainnet (56). Genesis ${genesis}: call claimFree(uint256 officialTokenId) with zero BNB plus network gas. Use the official .ai NFT ID already available to the wallet (registry ${registry}). Simulate the claim directly; Genesis checks eligibility. On success follow the wallet authorization flow. If the wallet does not expose the ID or simulation fails, report why and stop. Skip token balance checks, historical log scans and separate eligibility calls.`
+    `请用当前 Binance Agentic Wallet 的 .ai 身份领取 AICPC Free Mint。BSC 主网（56），AICPC 创世纪合约 ${genesis}，调用 claimFree(uint256 officialTokenId)，value=0 BNB，网络 gas 另计。先按币安公告在官方 .ai 注册表查询 balanceOf(当前钱包)：为 0 则停止，大于 0 即确认持有。若本次已核实可直接复用。这个数是持有数量，不能当作编号。领取时使用钱包已有的官方 .ai 身份凭据中的 NFT 编号（注册表 ${registry}），直接模拟本次领取，由合约核验资格。模拟成功后按钱包授权流程领取。若已确认持有但缺少编号，报告“已持有 .ai，领取参数暂缺”，不要判为无资格。模拟失败则报告原因并停止。无需查询代币余额、遍历历史日志或单独调用资格适配器。`,
+    `Claim AICPC Free Mint with the current Binance Agentic Wallet .ai identity on BSC mainnet (56). Genesis ${genesis}: call claimFree(uint256 officialTokenId) with zero BNB plus network gas. Check balanceOf(current wallet) on the official .ai registry as documented by Binance. Stop on zero; a positive result confirms ownership. Reuse a check already made in this session. Never pass the count as the NFT ID. For the claim use the official .ai NFT ID already available to the wallet (registry ${registry}). Simulate the claim directly; Genesis checks eligibility. On success follow the wallet authorization flow. If the wallet does not expose the ID or simulation fails, report why and stop. Skip token balance checks, historical log scans and separate eligibility calls.`
   );
 }
 
