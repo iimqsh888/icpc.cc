@@ -41,18 +41,38 @@ function promptFor(paid) {
     'Simulate first and show the contract, payment, expected output and gas. Wait for my wallet confirmation. Never ask for a seed phrase or private key, or sign automatically.'
   );
 }
-async function copyPrompt(paid) {
-  const field = $('generated-prompt');
-  field.value = promptFor(paid);
-  field.hidden = false;
+function copyWithSelection(text) {
+  const previous = document.activeElement;
+  const buffer = document.createElement('textarea');
+  buffer.value = text;
+  buffer.readOnly = true;
+  buffer.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;font-size:16px';
+  document.body.appendChild(buffer);
   try {
-    await navigator.clipboard.writeText(field.value);
-    $('mint-status').textContent = say('已复制。请粘贴给你的 Agent。','Copied. Paste it into your Agent.');
+    buffer.focus({preventScroll:true});
+    buffer.select();
+    buffer.setSelectionRange(0, text.length);
+    return document.execCommand('copy');
   } catch {
-    field.focus();
-    field.select();
-    $('mint-status').textContent = say('请长按已选文字并复制。','Copy the selected text manually.');
+    return false;
+  } finally {
+    buffer.remove();
+    previous?.focus({preventScroll:true});
   }
+}
+async function copyPrompt(paid) {
+  const text = promptFor(paid);
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch { /* Try selection-based copying below. */ }
+  if (!copied) copied = copyWithSelection(text);
+  $('mint-status').textContent = copied
+    ? say('已复制，可粘贴给 Agent。','Copied. Paste into your Agent.')
+    : say('浏览器未允许复制。请允许剪贴板访问，或换浏览器重试。','Copy blocked. Allow clipboard access or try another browser.');
 }
 $('copy-free').onclick = () => copyPrompt(false);
 $('copy-paid').onclick = () => copyPrompt(true);
