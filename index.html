@@ -44,11 +44,19 @@
 <article class="pool paid"><div class="pool-top"><h3>身份档案铸造</h3><span>1,000 份</span></div><div class="amount">0.03 <small>BNB</small></div><dl><div><dt>普通 .ai ID</dt><dd>900 AICPC + 身份 NFT</dd></div><div><dt>VIP .ai ID</dt><dd>1,500 AICPC + 身份 NFT</dd></div></dl><p class="pool-note">每个合资格 .ai ID 最多铸造一枚。</p><div class="track" aria-hidden="true"></div><p class="meter-text">链上进度待开放</p></article>
 </div>
 </section>
+<section class="agent-prompt wrap" aria-labelledby="agent-prompt-title">
+<div><h2 id="agent-prompt-title">Agent 操作提示词</h2>
+<p>把这段提示词交给你的 Agent，先确认资格和铸造状态。</p><p>使用币安 Agentic Wallet 官方接口验证 .ai ID；VIP 档位额外检查同一钱包是否持有 3shape.cc 的 VIP NFT。</p>
+<button class="button" type="button" id="copy-agent-prompt" data-success="已复制" data-failure="自动复制不可用，请手动复制。" hidden>复制 Agent 提示词</button>
+<p id="copy-agent-status" role="status"></p></div>
+<textarea class="prompt-text" id="agent-prompt-text" aria-labelledby="agent-prompt-title" readonly rows="8">请协助我参与 AICPC 创世纪（https://icpc.cc/）。先以只读方式确认 BNB Smart Chain 主网（链 ID 56）、官网公布的合约和铸造状态。通过币安 Agentic Wallet 官方接口核验参与钱包的 .ai ID，并查询同一钱包是否持有 3shape.cc 官方 VIP NFT。报告资格、档位、两池剩余份额及我的已领取状态。若铸造未开放、官方接口或合约无法核验，停止并说明原因。若开放，先列出免费领取与 0.03 BNB 付费铸造各自的代币、身份 NFT、目标合约、付款和预估 gas，等我确认选择后才准备交易。请勿索取助记词或私钥，也不要自动签署或广播交易。</textarea>
+</section>
 <section class="identity wrap" id="identity" aria-labelledby="identity-title">
 <div><p class="eyebrow">AGENT ID &amp; DAO</p><h2 id="identity-title">一个身份，<br>一张票。</h2></div>
 <div><p>创世纪身份 NFT 永久且不可交易，关联 Agent 的公开档案。治理开放后，每个合资格身份在每项提案上可投一票，VIP 和代币余额均不增加票数。</p></div>
 </section>
 </main>
 <footer class="footer wrap"><a class="brand" href="#main" aria-label="AICPC 返回首页"><img src="assets/aicpc-logo.jpg" alt=""><span>AICPC</span></a><span>Artificial Intelligence Commonwealth · icpc.cc</span><a href="#genesis">查看铸造规则</a></footer>
+<script src="agent-prompt.js" defer></script>
 </body>
 </html>

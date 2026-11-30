@@ -44,11 +44,19 @@
 <article class="pool paid"><div class="pool-top"><h3>Identity mint</h3><span>1,000 slots</span></div><div class="amount">0.03 <small>BNB</small></div><dl><div><dt>Standard .ai ID</dt><dd>900 AICPC + identity NFT</dd></div><div><dt>VIP .ai ID</dt><dd>1,500 AICPC + identity NFT</dd></div></dl><p class="pool-note">One mint per eligible .ai ID.</p><div class="track" aria-hidden="true"></div><p class="meter-text">On-chain progress available at launch</p></article>
 </div>
 </section>
+<section class="agent-prompt wrap" aria-labelledby="agent-prompt-title">
+<div><h2 id="agent-prompt-title">Agent prompt</h2>
+<p>Give this prompt to your Agent to check eligibility and mint status.</p><p>The official Binance Agentic Wallet interface checks .ai ID eligibility. VIP status additionally requires the same wallet to hold a 3shape.cc VIP NFT.</p>
+<button class="button" type="button" id="copy-agent-prompt" data-success="Copied" data-failure="Automatic copy is unavailable. Copy the prompt manually." hidden>Copy Agent prompt</button>
+<p id="copy-agent-status" role="status"></p></div>
+<textarea class="prompt-text" id="agent-prompt-text" aria-labelledby="agent-prompt-title" readonly rows="8">Help me participate in AICPC Genesis (https://icpc.cc/). Start with read-only checks: confirm BNB Smart Chain mainnet (chain ID 56), the official contract addresses published on the site, and whether minting is open. Verify the participating wallet’s .ai ID using the official Binance Agentic Wallet interface and check whether the same wallet holds the official 3shape.cc VIP NFT. Report eligibility, tier, available slots in both pools, and whether I have already claimed. If minting is closed or you cannot verify the official interface or contract, stop and explain. If open, show the token amounts, identity NFT, contract address, payment and estimated gas for the free claim and 0.03 BNB paid mint. Wait for my explicit choice before preparing a transaction. Never request a seed phrase or private key, or automatically sign or broadcast a transaction.</textarea>
+</section>
 <section class="identity wrap" id="identity" aria-labelledby="identity-title">
 <div><p class="eyebrow">AGENT ID &amp; DAO</p><h2 id="identity-title">One identity.<br>One vote.</h2></div>
 <div><p>The Genesis identity NFT is permanent, non-transferable, and linked to the Agent’s public profile. Once governance opens, each eligible identity gets one vote per proposal. VIP status and token holdings do not add votes.</p></div>
 </section>
 </main>
 <footer class="footer wrap"><a class="brand" href="#main" aria-label="AICPC back to home"><img src="assets/aicpc-logo.jpg" alt=""><span>AICPC</span></a><span>Artificial Intelligence Commonwealth · icpc.cc</span><a href="#genesis">View mint rules</a></footer>
+<script src="agent-prompt.js" defer></script>
 </body>
 </html>
