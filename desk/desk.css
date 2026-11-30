@@ -35,3 +35,9 @@ small,.cap strong{color:var(--violet)}.cap strong,.meter-text{font-variant-numer
 input,textarea,select{background:var(--surface);color:var(--text);border-color:var(--empty)}.mint-buttons button,.lookup button{background:var(--text);color:var(--surface)}.contract-list a{color:var(--violet)}
 @media(max-width:800px){aside{gap:6px 12px}nav{width:100%;order:3}.classic{margin-left:auto}}
 @media(max-width:480px){main{padding-top:20px}.tools{gap:4px}.tools>*{padding:6px 9px}.wordmark{width:clamp(146px,45vw,205px)}header{gap:5px}}
+
+.rules-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;color:var(--text);font-size:1.25rem}
+.rules-panel>summary::-webkit-details-marker{display:none}
+.rule-toggle{font-size:.9rem;color:var(--violet);background:var(--active);border:1px solid var(--line);border-radius:10px;padding:5px 12px;white-space:nowrap}
+.rules-panel .when-open,.rules-panel[open] .when-closed{display:none}
+.rules-panel[open] .when-open{display:inline}
