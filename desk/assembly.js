@@ -86,10 +86,6 @@ function drawSeats() {
     seat.onclick = () => {
       for (const other of grid.children) other.setAttribute('aria-pressed',String(other===seat));
       $('seat-detail').textContent = face.textContent + ' ' + description;
-      if (mode === 'live') {
-        input.value = row.id;
-        loadIdentity(row.id);
-      }
     };
     grid.append(seat);
   }
