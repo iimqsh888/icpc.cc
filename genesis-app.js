@@ -7,7 +7,23 @@ const $ = id => document.getElementById(id);
 const zh = document.documentElement.lang === 'zh-CN';
 const say = (cn, en) => zh ? cn : en;
 
+function freeClaimPrompt() {
+  const abi = [
+    'registry: function ownerOf(uint256) view returns (address)',
+    'adapter: function eligibilityOf(address,uint256) view returns (bytes32 agentId,bool vip)',
+    'genesis: function claimFree(uint256), function hasClaimedFree(bytes32) view returns (bool), function genesisClosed() view returns (bool), function pausedUntil() view returns (uint64), function freeClaimed() view returns (uint256)'
+  ].join('\n');
+  return [
+    say('只执行 AICPC Free Mint：免费领取代币，value=0 BNB，仅需网络 gas。普通 100 AICPC，VIP 500 AICPC。禁止转入付费身份铸造。', 'AICPC Free Mint only: claim tokens with value=0 BNB plus gas. Standard 100 AICPC, VIP 500. Never switch to a paid identity mint.'),
+    `BSC chainId=56 | genesis=${genesis} | adapter=${eligibility} | registry=${registry}`,
+    abi,
+    say('用当前 Agent 钱包自行获取官方 .ai tokenId。优先查询钱包 NFT 索引，以 registry 地址过滤。若无索引，读取该地址的 ERC-721 Transfer 日志：topics=[keccak256("Transfer(address,address,uint256)"),null,左补零到32字节的钱包地址]。从最新块分段向前翻页，限流时缩小区块范围或换 BSC RPC。从 topics[3] 取完整 uint256，逐个用 ownerOf 核对当前钱包。不要调用 tokenOfOwnerByIndex，也不要用域名或余额推算编号。若有多个有效 ID，请用户选择。', 'Discover the official .ai tokenId using the current Agent wallet NFT index filtered by registry. Fallback: page backwards through registry ERC-721 Transfer logs with topics=[keccak256("Transfer(address,address,uint256)"),null,wallet left-padded to 32 bytes]. Reduce block ranges or change BSC RPC on errors. Read each full uint256 from topics[3] and confirm ownerOf matches the wallet. Do not call tokenOfOwnerByIndex or derive an ID from the name or balance. Ask which ID to use if multiple qualify.'),
+    say('直接使用上述 ABI，无需访问官网。用 eligibilityOf(wallet,tokenId) 取得非零 agentId 和 VIP 标志，以返回的 agentId 查询 hasClaimedFree。核对 genesisClosed=false、freeClaimed<1000、pausedUntil 不晚于最新区块时间。使用该钱包作为 from，以 value=0 模拟 claimFree(tokenId)，并估算 gas。模拟成功后交由钱包按现有授权流程确认，仅在回执成功后报告领取成功。若无法核验，说明具体失败的调用及原因。', 'Use the ABI above directly, independently of the website. Get a nonzero agentId and VIP flag from eligibilityOf(wallet,tokenId). Check hasClaimedFree(agentId) is false, genesisClosed is false, freeClaimed < 1000 and pausedUntil is no later than the latest block timestamp. Simulate claimFree(tokenId) from the current wallet with zero value and estimate gas. On success use the wallet authorization flow. Report completion only after a successful receipt. On failure identify the exact call and cause.')
+  ].join('\n\n');
+}
+
 function promptFor(paid) {
+  if (!paid) return freeClaimPrompt();
   const avatar = $('avatar').selectedOptions[0];
   const operation = paid
     ? say(`调用 mintIdentity(tokenId, ${avatar.value})，头像 ${avatar.textContent}，金额固定 0.03 BNB。`,
