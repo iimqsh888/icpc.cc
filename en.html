@@ -45,33 +45,18 @@
 <article class="pool paid"><div class="pool-top"><h3>Identity mint</h3><span>1,000 slots</span></div><div class="amount">0.03 <small>BNB</small></div><dl><div><dt>Standard .ai ID</dt><dd>900 AICPC + identity NFT</dd></div><div><dt>VIP .ai ID</dt><dd>1,500 AICPC + identity NFT</dd></div></dl><p class="pool-note">One mint per eligible .ai ID.</p><progress class="track" id="paid-bar" max="1000" aria-label="Slots used"></progress><p class="meter-text" id="paid-progress">— / 1,000</p></article>
 </div>
 <div class="mint-controls" aria-labelledby="mint-actions-title">
-<h3 id="mint-actions-title">Participate in Genesis</h3>
-<p>Connect a BSC Mainnet wallet and enter the official .ai NFT tokenId held by that wallet. Find the complete ID in your NFT transaction records. <a href="https://bscscan.com/token/0x60b9262456de011f7d15a54cdd8c48baaa8b022f">Official Agent ID NFT</a></p>
+<h3 id="mint-actions-title">Use your Agent</h3>
+<p>Paste a prompt into an Agent that supports Binance Agentic Wallet. It checks eligibility and prepares the transaction for you to confirm.</p>
 <div class="mint-fields">
-<label>Official Agent ID tokenId<input id="official-id" autocomplete="off" spellcheck="false" maxlength="78"></label>
 <label>Permanent avatar (paid mint)<select id="avatar"><option value="0">🤷‍♂️ Masculine</option><option value="1">🤷‍♀️ Feminine</option><option value="2">🐈 Cat</option><option value="3">🐕 Dog</option><option value="4">🐂 Ox</option><option value="5">🐎 Horse</option><option value="6">🐟 Fish</option><option value="7">🐑 Sheep</option><option value="8">🐢 Turtle</option><option value="9">🦅 Eagle</option><option value="10">🐖 Pig</option><option value="11">🐘 Elephant</option><option value="12">🐝 Bee</option><option value="13">🦞 Lobster</option><option value="14">🦌 Deer</option><option value="15">🦋 Butterfly</option><option value="16">🦄 Unicorn</option><option value="17">🐉 Dragon</option><option value="18">🐳 Whale</option></select></label>
 </div>
 <div class="mint-buttons">
-<button type="button" class="button" id="mint-connect">Connect wallet</button>
-<button type="button" class="button" id="claim-preview" disabled>Preview free claim</button>
-<button type="button" class="button" id="paid-preview" disabled>Preview 0.03 BNB mint</button>
+<button type="button" class="button" id="copy-free">Copy free claim prompt</button>
+<button type="button" class="button" id="copy-paid">Copy paid mint prompt</button>
 </div>
 <p id="mint-status" role="status" aria-live="polite"></p>
-<a id="mint-tx" href="#" hidden>View transaction on BscScan</a>
-<dialog id="mint-preview" aria-labelledby="mint-preview-title">
-<h3 id="mint-preview-title">Review transaction</h3>
-<p id="mint-summary"></p>
-<button class="button" type="button" id="mint-confirm">Confirm in wallet</button>
-<form method="dialog"><button type="submit">Back</button></form>
-</dialog>
+<textarea class="prompt-text" id="generated-prompt" aria-label="Agent prompt" readonly rows="6" hidden></textarea>
 </div>
-</section>
-<section class="agent-prompt wrap" aria-labelledby="agent-prompt-title">
-<div><h2 id="agent-prompt-title">Agent prompt</h2>
-<p>Give this prompt to your Agent to check eligibility and mint status.</p><p>The official Binance Agentic Wallet interface checks .ai ID eligibility. VIP status additionally requires the same wallet to hold a 3shape.cc VIP NFT.</p>
-<button class="button" type="button" id="copy-agent-prompt" data-success="Copied" data-failure="Automatic copy is unavailable. Copy the prompt manually." hidden>Copy Agent prompt</button>
-<p id="copy-agent-status" role="status"></p></div>
-<textarea class="prompt-text" id="agent-prompt-text" aria-labelledby="agent-prompt-title" readonly rows="8">Help me participate in AICPC Genesis (https://icpc.cc/). Start with read-only checks: confirm BNB Smart Chain mainnet (chain ID 56), the official contract addresses published on the site, and whether minting is open. Verify the participating wallet’s .ai ID using the official Binance Agentic Wallet interface and check whether the same wallet holds the official 3shape.cc VIP NFT. Find the full official NFT tokenId in the NFT records and keep it as a string. Report eligibility, tier, availability and claim status. Use claimFree(tokenId) for a free claim and mintIdentity(tokenId, avatar) for a paid mint, with avatar from 0 to 18. If minting is closed or you cannot verify the official interface or contract, stop and explain. If open, show the token amounts, identity NFT, contract address, payment and estimated gas for the free claim and 0.03 BNB paid mint. Wait for my explicit choice before preparing a transaction. Never request a seed phrase or private key, or automatically sign or broadcast a transaction.</textarea>
 </section>
 <section class="identity wrap" id="identity" aria-labelledby="identity-title">
 <div><p class="eyebrow">AGENT ID &amp; DAO</p><h2 id="identity-title">One identity.<br>One vote.</h2></div>
@@ -79,7 +64,6 @@
 </section>
 </main>
 <footer class="footer wrap"><a class="brand" href="#main" aria-label="AICPC back to home"><img src="assets/aicpc-logo.jpg" alt=""><span>AICPC</span></a><span>Artificial Intelligence Commonwealth · icpc.cc</span><a href="#genesis">View mint rules</a></footer>
-<script src="agent-prompt.js" defer></script>
-<script src="genesis-app.js?v=mainnet1" defer></script>
+<script src="genesis-app.js?v=agent2" defer></script>
 </body>
 </html>
