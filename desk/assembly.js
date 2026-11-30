@@ -12,7 +12,7 @@ const examples = [
   [say('试行提案讨论期','Trial proposal discussion period'),say('示例：每次投票前预留 48 小时公开讨论。','Example: allow 48 hours of public discussion before each vote.')],
   [say('发布月度国库报告','Monthly treasury reporting'),say('示例：每月发布一次可核对的国库收支报告。','Example: publish a verifiable monthly treasury report.')],
 ];
-const voteLabel = value => ({for:say('赞成','For'),against:say('反对','Against'),uncast:say('未投票','Uncast')})[value];
+const voteLabel = value => ({registered:say('已登记','Registered'),for:say('赞成','For'),against:say('反对','Against'),uncast:say('未投票','Uncast')})[value];
 const hexBlock = value => '0x' + value.toString(16);
 async function registeredSeats(url, current) {
   const check = () => { if (generation !== current) throw Error('obsolete'); };
@@ -24,7 +24,7 @@ async function registeredSeats(url, current) {
     return value === '0x' ? 0 : Number(BigInt(value));
   }
   const total = await count(head);
-  if (!Number.isSafeInteger(total) || total < 0 || total > 1000) throw Error('count');
+  if (!Number.isSafeInteger(total) || total < 0 || total > 1100) throw Error('count');
   const found = new Map();
   async function readLogs(low,high,expected) {
       const logs = await read('eth_getLogs',[{address:identityNFT,topics:[avatarTopic],fromBlock:hexBlock(low),toBlock:hexBlock(high)}]);
@@ -81,7 +81,7 @@ function drawSeats() {
     face.className = 'face';
     face.textContent = avatarGlyphs[row.avatar];
     const mark = document.createElement('em');
-    mark.textContent = {for:'✓',against:'−',uncast:'○'}[row.vote];
+    mark.textContent = {registered:'·',for:'✓',against:'−',uncast:'○'}[row.vote];
     seat.append(face,mark);
     seat.onclick = () => {
       for (const other of grid.children) other.setAttribute('aria-pressed',String(other===seat));
@@ -116,7 +116,7 @@ async function selectView(next) {
     drawSeats();
     return;
   }
-  $('agenda-list').textContent = say('暂无开放提案','No open proposals');
+  $('agenda-list').textContent = say('读取提案数量…','Reading proposal count…');
   $('proposal-detail').textContent = say('治理试运行计划在创世纪结束后启动。每个合资格身份对每项提案投一票。','The governance pilot is planned after Genesis. Each eligible identity gets one vote per proposal.');
   $('seat-status').textContent = say('读取 BSC 身份登记记录…','Reading the BSC identity register…');
   drawSeats();
@@ -124,7 +124,17 @@ async function selectView(next) {
     try {
       const data = await registeredSeats(url,current);
       if (generation !== current) return;
+      const count = BigInt(await rpc(url,'eth_call',[{to:assemblyAddress,data:'0xda35c664'},hexBlock(data.head)]));
+      if (generation !== current) return;
+      $('agenda-list').textContent = say('链上提案总数：','On-chain proposals: ') + count;
       rows = data.rows;
+      if (count > 0n) {
+        rows = rows.map(row => ({...row,vote:'registered'}));
+        const link = document.createElement('a');
+        link.href = 'https://bscscan.com/address/'+assemblyAddress+'#events';
+        link.textContent = say('查看实际提案与投票事件','View proposals and vote events');
+        $('proposal-detail').replaceChildren(link);
+      }
       $('seat-status').textContent = say('已注册 ','Registered seats: ') + rows.length + ' · BSC #' + data.head;
       drawSeats();
       return;

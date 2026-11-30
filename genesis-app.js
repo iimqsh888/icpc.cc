@@ -1,37 +1,18 @@
 'use strict';
 
-const genesis = '0xd250899c79426076ac339fcc57537d93fe475500';
-const eligibility = '0x4020a50b258afcdcecd12cb75729a1fcd105020f';
+const genesis = '0xfEFD107BD785c9898aED05Fa8CaDbe5A04eEda41';
+const assemblyAddress = "0xcdc7f8e1cc7b7ddc31d21b2a3b8232a481f247e4";
 const registry = '0x60b9262456de011f7d15a54cdd8c48baaa8b022f';
 const $ = id => document.getElementById(id);
 const zh = document.documentElement.lang === 'zh-CN';
 const say = (cn, en) => zh ? cn : en;
 
-function freeClaimPrompt() {
-  return say(
-    `请用当前 Binance Agentic Wallet 的 .ai 身份领取 AICPC Free Mint。BSC 主网（56），AICPC 创世纪合约 ${genesis}，调用 claimFree(uint256 officialTokenId)，value=0 BNB，网络 gas 另计。先按币安公告在官方 .ai 注册表查询 balanceOf(当前钱包)：为 0 则停止，大于 0 即确认持有。若本次已核实可直接复用。这个数是持有数量，不能当作编号。领取时使用钱包已有的官方 .ai 身份凭据中的 NFT 编号（注册表 ${registry}），直接模拟本次领取，由合约核验资格。模拟成功后按钱包授权流程领取。若已确认持有但缺少编号，报告“已持有 .ai，领取参数暂缺”，不要判为无资格。模拟失败则报告原因并停止。无需查询代币余额、遍历历史日志或单独调用资格适配器。`,
-    `Claim AICPC Free Mint with the current Binance Agentic Wallet .ai identity on BSC mainnet (56). Genesis ${genesis}: call claimFree(uint256 officialTokenId) with zero BNB plus network gas. Check balanceOf(current wallet) on the official .ai registry as documented by Binance. Stop on zero; a positive result confirms ownership. Reuse a check already made in this session. Never pass the count as the NFT ID. For the claim use the official .ai NFT ID already available to the wallet (registry ${registry}). Simulate the claim directly; Genesis checks eligibility. On success follow the wallet authorization flow. If the wallet does not expose the ID or simulation fails, report why and stop. Skip token balance checks, historical log scans and separate eligibility calls.`
-  );
-}
-
 function promptFor(paid) {
-  if (!paid) return freeClaimPrompt();
-  const avatar = $('avatar').selectedOptions[0];
   const operation = paid
-    ? say(`调用 mintIdentity(tokenId, ${avatar.value})，头像 ${avatar.textContent}，金额固定 0.03 BNB。`,
-          `Call mintIdentity(tokenId, ${avatar.value}) with avatar ${avatar.textContent} and exactly 0.03 BNB.`)
-    : say('调用 claimFree(tokenId)，交易金额为 0 BNB，网络 gas 另计。',
-          'Call claimFree(tokenId) with 0 BNB transaction value. Network gas still applies.');
-  return say(
-    `请用 Binance Agentic Wallet 协助我参与 AICPC 创世纪。仅操作 BSC 主网（链 ID 56）；创世纪合约 ${genesis}，资格适配器 ${eligibility}，官方 .ai NFT 合约 ${registry}。`,
-    `Use Binance Agentic Wallet to help me participate in AICPC Genesis on BSC Mainnet (chain ID 56) only. Genesis: ${genesis}; eligibility adapter: ${eligibility}; official .ai NFT: ${registry}.`
-  ) + '\n\n' + say(
-    '先只读确认当前参与钱包。通过官方 Agent ID 查询或该钱包的公开 NFT 记录找到实际 tokenId，用 ownerOf(tokenId) 复核归属。不要把 .ai 名称当成 tokenId，也不要把大整数转换成普通浮点数。调用资格适配器确认普通或 VIP，检查所选池是否开放、名额和是否已领取。找不到 ID 或验证失败时停止并解释。',
-    'First check the participating wallet using read-only calls. Find its actual tokenId using an official Agent ID lookup or public NFT records and verify ownership with ownerOf(tokenId). Do not pass a .ai name as a tokenId or convert a large ID into a floating-point number. Use the adapter to check standard or VIP status, then check the selected pool is open, has availability and has not already been used. Stop and explain if these checks fail.'
-  ) + '\n\n' + operation + ' ' + say(
-    '先模拟并展示合约、收款、预计到账及 gas，等待我在钱包确认。请勿索取私钥、助记词或自动签名。',
-    'Simulate first and show the contract, payment, expected output and gas. Wait for my wallet confirmation. Never ask for a seed phrase or private key, or sign automatically.'
-  );
+    ? say(`调用 mintIdentity(uint8)，头像编号 ${$('avatar').value}，仅支付 0.03 BNB；领取 1,000 AICPC 和永久身份 NFT。`, `Call mintIdentity(uint8) with avatar ${$('avatar').value} and exactly 0.03 BNB for 1,000 AICPC and a permanent identity NFT.`)
+    : say('仅调用 claimFree()，金额 0 BNB，领取 100 AICPC。','Call claimFree() only, with zero BNB, for 100 AICPC.');
+  return say(`使用当前 Agent 钱包参与 AICPC V4。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC V4 on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
+    say('合约自行检查官方 .ai 持仓。用当前钱包先模拟，只在成功后按钱包授权流程提交，网络 gas 另计。以成功回执为准。',' The contract checks official .ai ownership. Simulate from the current wallet first, then submit through wallet authorization only on success. Gas applies. Confirm the receipt.');
 }
 function copyWithSelection(text) {
   const previous = document.activeElement;
@@ -88,13 +69,13 @@ async function refresh() {
           rpc(url,'eth_chainId',[]), rpc(url,'eth_getBlockByNumber',['latest',false]),
         ]);
         if (BigInt(chainId) !== 56n) throw Error('Unexpected chain');
-        const [free,paid,closed,paused] = await Promise.all(
-          ['0x1b47ec3a','0x4bd8e62b','0xc758624a','0xda748b10'].map(data =>
+        const [free,paid,closed] = await Promise.all(
+          ['0x1b47ec3a','0x4bd8e62b','0xc758624a'].map(data =>
             rpc(url,'eth_call',[{to:genesis,data},block.number]).then(BigInt)),
         );
-        if (free > 1000n || paid > 1000n) throw Error('Unexpected pool state');
-        $('free-progress').textContent = free + ' / 1,000';
-        $('paid-progress').textContent = paid + ' / 1,000';
+        if (free > 1100n || paid > 1100n) throw Error('Unexpected pool state');
+        $('free-progress').textContent = free + ' / 1,100';
+        $('paid-progress').textContent = paid + ' / 1,100';
         $('free-bar').value = Number(free);
         $('paid-bar').value = Number(paid);
         const blockNumber = BigInt(block.number).toString();
@@ -104,7 +85,6 @@ async function refresh() {
             {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(timestamp) +
           ' (UTC+8)';
         $('window-state').textContent = closed ? say('创世纪已结束','Genesis is closed')
-          : paused > BigInt(block.timestamp) ? say('铸造暂时暂停','Minting is paused')
           : say('主网铸造已开放','Mainnet minting is open');
         return;
       } catch { /* Try the next public endpoint. */ }

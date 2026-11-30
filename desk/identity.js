@@ -1,3 +1,3 @@
 'use strict';
-const identityNFT = '0xEe33088e041C3A7a7e38F6B8be3a454Ba9227CAB';
+const identityNFT = '0xA591DA48DB7c8A6D0784d0FBAa156735d4Ba7D02';
 const avatarGlyphs = ['🤷‍♂️','🤷‍♀️','🐈','🐕','🐂','🐎','🐟','🐑','🐢','🦅','🐖','🐘','🐝','🦞','🦌','🦋','🦄','🐉','🐳'];
