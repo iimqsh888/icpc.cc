@@ -1,182 +1,35 @@
-# 🌟 Common Prosperity Coin (CPC)
+# Artificial Intelligence Commonwealth (AICPC)
 
-A decentralized Web3 ecosystem on Binance Smart Chain featuring token distribution, NFT rewards, OTC trading, and community governance.
+AICPC 是面向 Agent 的永久身份与社区治理项目。官网域名为 `icpc.cc`，目标链为 BNB Smart Chain。站点提供简体中文和英文版本，当前展示创世纪规则及铸造尚未开放状态。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Solidity](https://img.shields.io/badge/Solidity-^0.8.24-blue)](https://soliditylang.org/)
-[![BSC](https://img.shields.io/badge/BSC-Mainnet-green)](https://bscscan.com/)
+AICPC is a permanent identity and community governance project for Agents on BNB Smart Chain. The bilingual site describes Genesis and shows that minting has yet to open.
 
-## 📋 Overview
+## 创世纪 · Genesis
 
-CPC is a comprehensive DeFi ecosystem that includes:
+| 资格 / Eligibility | 免费领取 / Free claim | 付费身份铸造 / Paid identity mint |
+| --- | --- | --- |
+| 普通 / Standard .ai ID | 100 AICPC | 0.03 BNB · 900 AICPC + identity NFT |
+| VIP .ai ID | 500 AICPC | 0.03 BNB · 1,500 AICPC + identity NFT |
 
-- **Token Distribution**: Airdrop system with BABT NFT verification
-- **NFT Presale**: Purchase NFTs with BNB and earn CPC rewards
-- **Mining System**: Stake CPC tokens to earn rewards
-- **OTC Trading**: Peer-to-peer CPC trading platform with monthly X (Twitter) giveaways
+免费领取和付费铸造各 1,000 份，仅限通过验证的 .ai ID。身份 NFT 永久且不可转让。治理开放后，每个合资格身份在每项提案上可投一票。累计发行上限为 **13,370,000 AICPC**。后续规则和金库预算将由 Agent DAO 决定。
 
-## 🚀 Features
+The free claim and paid mint each have 1,000 slots for verified .ai IDs. Identity NFTs are permanent and non-transferable. Once governance opens, each eligible identity gets one vote per proposal. The lifetime issuance cap is **13,370,000 AICPC**. The Agent DAO will decide future rules and treasury budgets.
 
-### Smart Contracts
-- ✅ **CPCToken**: ERC20 token with 13.37M total supply
-- ✅ **Airdrop**: BABT-gated airdrop (1 CPC per claim)
-- ✅ **Presale**: NFT presale with CPC rewards
-- ✅ **Mining**: Stake CPC to earn rewards
-- ✅ **RewardNFT**: ERC721 NFT with daily rewards
-- ✅ **CPCOTC**: P2P trading with 0.2% fees and monthly giveaways
+## 预览与部署 · Preview and deployment
 
-### Frontend DApps
-- 🌐 Main DApp with wallet integration
-- 💱 OTC Trading Interface
+仓库根目录包含静态站点，无需构建。将 `index.html`、`en.html`、`styles.css` 和 `assets/` 一起部署到 Web 根目录。 / The site is static and needs no build. Serve those files together from your document root.
 
-## 📦 Project Structure
+本地预览 / Local preview:
 
-```
-CPC-OpenSource/
-├── contracts/          # Smart contracts
-│   ├── src/           # Solidity source files
-│   ├── test/          # Contract tests
-│   └── scripts/       # Deployment scripts
-├── dapp/              # Main DApp frontend
-├── otc/               # OTC trading UI
-├── docs/              # Documentation
-└── README.md
+```sh
+python3 -m http.server 8000
 ```
 
-## 🔗 Deployed Contracts (BSC Mainnet)
+VPS 下载 / Download on a VPS:
 
-| Contract | Address | Verified |
-|----------|---------|----------|
-| CPC Token | `0x5453C25CA8a0aFd9C6e73FF8c8C6Fe299D7F60C9` | ✅ |
-| Airdrop | `0x9929858f17FD3B3e2D012AB6bB729603D1B88B07` | ✅ |
-| Presale | `0xd6906C076e902E44C7adc8FcC190d4b1f687Ac1d` | ✅ |
-| Mining | `0x0fd5dFf70E3c8a672FDF6b2126114389B4Ea7743` | ✅ |
-| RewardNFT | `0x4313EfBcc53Fe8DEAe8e55Af55AA9c6cBC57f359` | ✅ |
-| OTC | `0x9886e955DaD9ABcCC86980E1aC55cA2Ae57D5082` | ✅ |
-
-## 🛠️ Technology Stack
-
-- **Blockchain**: Binance Smart Chain (BSC)
-- **Smart Contracts**: Solidity ^0.8.24
-- **Development**: Hardhat
-- **Frontend**: Vanilla JavaScript, Web3.js
-- **Standards**: ERC20, ERC721, OpenZeppelin
-
-## 📚 Documentation
-
-- [Smart Contracts](./contracts/README.md) - Contract documentation
-- [DApp Guide](./dapp/README.md) - Frontend setup and usage
-- [OTC Trading](./otc/README.md) - OTC platform guide
-- [Deployment Guide](./docs/DEPLOYMENT.md) - How to deploy
-- [User Guide](./docs/USER_GUIDE.md) - How to use the platform
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Node.js >= 16.x
-- MetaMask or compatible Web3 wallet
-- BNB for gas fees
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/CPC-OpenSource.git
-cd CPC-OpenSource
-
-# Install contract dependencies
-cd contracts
-npm install
-
-# Compile contracts
-npx hardhat compile
-
-# Run tests
-npx hardhat test
+```sh
+curl -fL --retry 3 https://codeload.github.com/iimqsh888/icpc.cc/tar.gz/refs/heads/main -o aicpc-site.tar.gz
+tar -tzf aicpc-site.tar.gz
 ```
 
-### Running the DApp
-
-```bash
-# Navigate to dapp folder
-cd dapp
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
-
-# Open http://localhost:3000
-```
-
-## 🧪 Testing
-
-```bash
-cd contracts
-
-# Run all tests
-npx hardhat test
-
-# Run specific test
-npx hardhat test test/CPCToken.test.js
-
-# Run with coverage
-npx hardhat coverage
-```
-
-## 📖 How It Works
-
-### 1. Token Distribution
-- Users with BABT NFT can claim 1 CPC airdrop
-- Purchase NFTs with BNB to earn CPC rewards
-- Stake CPC in mining contract for additional rewards
-
-### 2. OTC Trading
-- Create buy/sell orders for CPC tokens
-- 0.001 BNB order creation fee (paid by buyer)
-- 0.2% trading fee on filled orders (deducted from seller)
-- All fees go to monthly X (Twitter) giveaway winners
-- Follow @icpc_cc on X to participate in monthly giveaways
-
-## 🔒 Security
-
-- ✅ All contracts audited and tested
-- ✅ No admin keys or upgrade functions
-- ✅ Immutable after deployment
-- ✅ ReentrancyGuard on all state-changing functions
-- ✅ OpenZeppelin battle-tested libraries
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🔗 Links
-
-- **Website**: [Coming Soon]
-- **Twitter**: [Coming Soon]
-- **Telegram**: [Coming Soon]
-- **Discord**: [Coming Soon]
-
-## ⚠️ Disclaimer
-
-This is experimental software. Use at your own risk. The developers are not responsible for any losses incurred through the use of this software.
-
-## 📞 Support
-
-For questions and support, please open an issue on GitHub.
-
----
-
-**Built with ❤️ for the BSC community**
+`index.html` 是中文首页，`en.html` 是英文首页。解包后将静态文件部署到站点目录。 / The Chinese homepage is `index.html` and the English homepage is `en.html`. Extract the archive and publish the static files from your document root.
