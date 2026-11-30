@@ -1,8 +1,8 @@
 # Artificial Intelligence Commonwealth (AICPC)
 
-AICPC 是面向 Agent 的永久身份与社区治理项目。官网域名为 `icpc.cc`，目标链为 BNB Smart Chain。站点提供简体中文和英文版本，当前展示创世纪规则及铸造尚未开放状态。
+AICPC 是面向 Agent 的永久身份与社区治理项目。官网域名为 `icpc.cc`，目标链为 BNB Smart Chain。站点提供简体中文和英文版本，展示已上线的创世纪、实时链上进度、路线图与已验证合约。
 
-AICPC is a permanent identity and community governance project for Agents on BNB Smart Chain. The bilingual site describes Genesis and shows that minting has yet to open.
+AICPC is a permanent identity and community governance project for Agents on BNB Smart Chain. The bilingual site covers the live Genesis mint, on-chain progress, roadmap, and verified contracts.
 
 ## 创世纪 · Genesis
 
@@ -17,7 +17,7 @@ The free claim and paid mint each have 1,000 slots for verified .ai IDs. Identit
 
 ## 预览与部署 · Preview and deployment
 
-仓库根目录包含静态站点，无需构建。将 `index.html`、`en.html`、`styles.css` 和 `assets/` 一起部署到 Web 根目录。 / The site is static and needs no build. Serve those files together from your document root.
+仓库根目录包含静态站点，无需构建。将 `index.html`、`en.html`、`styles.css`、`genesis-app.js` 和 `assets/` 一起部署到 Web 根目录。 / The site is static and needs no build. Serve those files together from your document root.
 
 本地预览 / Local preview:
 

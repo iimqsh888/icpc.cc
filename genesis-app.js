@@ -56,7 +56,10 @@ async function refresh() {
   try {
     for (const url of endpoints) {
       try {
-        const block = await rpc(url,'eth_getBlockByNumber',['latest',false]);
+        const [chainId, block] = await Promise.all([
+          rpc(url,'eth_chainId',[]), rpc(url,'eth_getBlockByNumber',['latest',false]),
+        ]);
+        if (BigInt(chainId) !== 56n) throw Error('Unexpected chain');
         const [free,paid,closed,paused] = await Promise.all(
           ['0x1b47ec3a','0x4bd8e62b','0xc758624a','0xda748b10'].map(data =>
             rpc(url,'eth_call',[{to:genesis,data},block.number]).then(BigInt)),
@@ -66,6 +69,12 @@ async function refresh() {
         $('paid-progress').textContent = paid + ' / 1,000';
         $('free-bar').value = Number(free);
         $('paid-bar').value = Number(paid);
+        const blockNumber = BigInt(block.number).toString();
+        const timestamp = new Date(Number(BigInt(block.timestamp)) * 1000);
+        $('chain-update').textContent = say('数据区块 #','Data block #') + blockNumber +
+          ' · ' + new Intl.DateTimeFormat(say('zh-CN','en-GB'),
+            {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(timestamp) +
+          ' (UTC+8)';
         $('window-state').textContent = closed ? say('创世纪已结束','Genesis is closed')
           : paused > BigInt(block.timestamp) ? say('铸造暂时暂停','Minting is paused')
           : say('主网铸造已开放','Mainnet minting is open');
@@ -73,6 +82,10 @@ async function refresh() {
       } catch { /* Try the next public endpoint. */ }
     }
     $('window-state').textContent = say('链上状态暂不可用','On-chain status unavailable');
+    if ($('chain-update').textContent) {
+      const stale = say('暂为上次成功读取的数据。','Showing the last successful reading.');
+      if (!$('chain-update').textContent.includes(stale)) $('chain-update').textContent += ' · ' + stale;
+    }
   } finally {
     refreshing = false;
   }
