@@ -9,9 +9,13 @@ const say = (cn, en) => zh ? cn : en;
 
 let currentPhase = 1;
 const prices = ["0.03","0.1","0.001"];
+const addressPattern = /^0x[0-9a-f]{40}$/i;
+const incoming = new URLSearchParams(location.search).get('ref');
+const inviter = addressPattern.test(incoming ?? '') ? incoming : '0x' + '0'.repeat(40);
 function promptFor(paid) {
+  const referral = currentPhase === 3 ? '0x' + '0'.repeat(40) : inviter;
   const operation = paid
-    ? say(`调用 mintIdentity(uint8,uint8,address)，参数为阶段 ${currentPhase}、头像 ${$('avatar').value}、邀请人零地址，支付 ${prices[currentPhase-1]} BNB。`, `Call mintIdentity(uint8,uint8,address) with phase ${currentPhase}, avatar ${$('avatar').value}, zero-address inviter, and exactly ${prices[currentPhase-1]} BNB.`)
+    ? say(`调用 mintIdentity(uint8,uint8,address)，参数为阶段 ${currentPhase}、头像 ${$('avatar').value}、邀请人 ${referral}，支付 ${prices[currentPhase-1]} BNB。`, `Call mintIdentity(uint8,uint8,address) with phase ${currentPhase}, avatar ${$('avatar').value}, inviter ${referral}, and exactly ${prices[currentPhase-1]} BNB.`)
     : say('仅调用 claimFree()，金额 0 BNB，领取 100 AICPC。','Call claimFree() only, with zero BNB, for 100 AICPC.');
   return say(`使用当前 Agent 钱包参与 AICPC V5。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC V5 on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
     say('合约自行检查官方 .ai 持仓。用当前钱包先模拟，只在成功后按钱包授权流程提交，网络 gas 另计。以成功回执为准。',' The contract checks official .ai ownership. Simulate from the current wallet first, then submit through wallet authorization only on success. Gas applies. Confirm the receipt.');
@@ -109,3 +113,55 @@ async function refresh() {
 }
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); },15000);
+
+const refWallet = $('ref-wallet');
+const refStatus = $('ref-status');
+if (inviter !== '0x' + '0'.repeat(40)) {
+  refWallet.value = inviter;
+  refStatus.textContent = say('本次付费铸造的提示词已带上邀请人。','The paid mint prompt includes this inviter.');
+}
+function readInviter() {
+  const address = refWallet.value.trim();
+  if (!addressPattern.test(address) || /^0x0{40}$/i.test(address)) {
+    refStatus.textContent = say('请输入有效钱包地址。','Enter a valid wallet address.');
+    return;
+  }
+  return address;
+}
+$('ref-copy').onclick = async () => {
+  const address = readInviter();
+  if (!address) return;
+  const url = new URL(location.href);
+  url.searchParams.set('ref',address);
+  url.hash = 'genesis';
+  let copied = false;
+  try { await navigator.clipboard.writeText(url.href); copied = true; } catch {}
+  if (!copied) copied = copyWithSelection(url.href);
+  refStatus.textContent = copied ? say('邀请链接已复制。','Referral link copied.') : say('复制失败，请检查剪贴板权限。','Copy failed. Check clipboard permissions.');
+};
+$('ref-check').onclick = async () => {
+  const address = readInviter();
+  if (!address) return;
+  const word = address.slice(2).toLowerCase().padStart(64,'0');
+  const buttons = $('ref-check');
+  buttons.disabled = true;
+  try {
+    $('ref-one').removeAttribute('value');
+    $('ref-two').removeAttribute('value');
+    refStatus.textContent = say('正在读取链上进度…','Reading on-chain progress…');
+    for (const url of endpoints) {
+      try {
+        const [one,two,member] = await Promise.all([
+          '0xce0bdb56' + '1'.padStart(64,'0') + word,
+          '0xce0bdb56' + '2'.padStart(64,'0') + word,
+          '0x39106821' + word,
+        ].map(data => rpc(url,'eth_call',[{to:genesis,data},'latest']).then(BigInt)));
+        $('ref-one').value=Number(one);
+        $('ref-two').value=Number(two);
+        refStatus.textContent = say(`创世纪 ${one}/10 · 第二阶段 ${two}/10`,`Genesis ${one}/10 · Expansion ${two}/10`) + (member ? '' : say(' · 该钱包暂无身份',' · This wallet has no identity yet'));
+        return;
+      } catch {}
+    }
+    refStatus.textContent = say('暂时无法读取链上进度，请重试。','On-chain progress unavailable. Try again.');
+  } finally { buttons.disabled = false; }
+};
