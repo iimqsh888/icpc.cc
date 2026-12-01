@@ -61,7 +61,7 @@ contract AICPCAssembly {
         p.data = data;
         p.deadline = block.timestamp + VOTING_PERIOD;
         p.snapshot = genesis.identitiesMinted();
-        p.quorum = (p.snapshot + 9) / 10;
+        p.quorum = (p.snapshot * 7 + 9) / 10;
         emit Proposed(id, msg.sender, descriptionHash);
     }
     function vote(uint256 id, bool support) external {
@@ -89,7 +89,7 @@ contract AICPCAssembly {
     }
     function execute(uint256 id) external {
         Proposal storage p = proposals[id];
-        require(p.yes > p.no && p.yes + p.no >= p.quorum, "not passed");
+        require(p.yes + p.no >= p.quorum && p.yes >= 2 * p.no, "not passed");
         require(!p.executed && block.timestamp >= p.deadline + EXECUTION_DELAY, "not executable");
         p.executed = true;
         treasury.execute(p.target, p.value, p.data);
