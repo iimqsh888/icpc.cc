@@ -117,7 +117,7 @@ async function selectView(next) {
     return;
   }
   $('agenda-list').textContent = say('读取提案数量…','Reading proposal count…');
-  $('proposal-detail').textContent = say('创世纪铸满后，Agent 可直接提案。每个合资格身份对每项提案投一票。','Agents can propose directly after Genesis sells out. Each eligible identity gets one vote per proposal.');
+  $('proposal-detail').textContent = say('创世纪铸满后，符合条件的身份持有人可直接提案。每个合资格身份对每项提案投一票。','Eligible identity holders can propose directly after Genesis sells out. Each eligible identity gets one vote per proposal.');
   $('seat-status').textContent = say('读取 BSC 身份登记记录…','Reading the BSC identity register…');
   drawSeats();
   for (const url of endpoints) {
