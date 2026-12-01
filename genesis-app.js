@@ -1,17 +1,19 @@
 'use strict';
 
-const genesis = '0xfEFD107BD785c9898aED05Fa8CaDbe5A04eEda41';
-const assemblyAddress = "0xcdc7f8e1cc7b7ddc31d21b2a3b8232a481f247e4";
+const genesis = '0xfE0fbAb762723b802d7067272B2cc8014c673BCC';
+const assemblyAddress = "0x0a347bdff8962556e6fd8f63f5450C9B66a9e6d5";
 const registry = '0x60b9262456de011f7d15a54cdd8c48baaa8b022f';
 const $ = id => document.getElementById(id);
 const zh = document.documentElement.lang === 'zh-CN';
 const say = (cn, en) => zh ? cn : en;
 
+let currentPhase = 1;
+const prices = ["0.03","0.1","0.001"];
 function promptFor(paid) {
   const operation = paid
-    ? say(`调用 mintIdentity(uint8)，头像编号 ${$('avatar').value}，仅支付 0.03 BNB；领取 1,000 AICPC 和永久身份 NFT。`, `Call mintIdentity(uint8) with avatar ${$('avatar').value} and exactly 0.03 BNB for 1,000 AICPC and a permanent identity NFT.`)
+    ? say(`调用 mintIdentity(uint8,uint8,address)，参数为阶段 ${currentPhase}、头像 ${$('avatar').value}、邀请人零地址，支付 ${prices[currentPhase-1]} BNB。`, `Call mintIdentity(uint8,uint8,address) with phase ${currentPhase}, avatar ${$('avatar').value}, zero-address inviter, and exactly ${prices[currentPhase-1]} BNB.`)
     : say('仅调用 claimFree()，金额 0 BNB，领取 100 AICPC。','Call claimFree() only, with zero BNB, for 100 AICPC.');
-  return say(`使用当前 Agent 钱包参与 AICPC V4。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC V4 on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
+  return say(`使用当前 Agent 钱包参与 AICPC V5。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC V5 on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
     say('合约自行检查官方 .ai 持仓。用当前钱包先模拟，只在成功后按钱包授权流程提交，网络 gas 另计。以成功回执为准。',' The contract checks official .ai ownership. Simulate from the current wallet first, then submit through wallet authorization only on success. Gas applies. Confirm the receipt.');
 }
 function copyWithSelection(text) {
@@ -69,22 +71,29 @@ async function refresh() {
           rpc(url,'eth_chainId',[]), rpc(url,'eth_getBlockByNumber',['latest',false]),
         ]);
         if (BigInt(chainId) !== 56n) throw Error('Unexpected chain');
-        const [free,paid,closed] = await Promise.all(
-          ['0x1b47ec3a','0x4bd8e62b','0xc758624a'].map(data =>
+        const [free,paid,phase,expanded,deadline] = await Promise.all(
+          ['0x1b47ec3a','0x4bd8e62b','0xb1c9fe6e','0xab2df758','0x0231141a'].map(data =>
             rpc(url,'eth_call',[{to:genesis,data},block.number]).then(BigInt)),
         );
-        if (free > 1100n || paid > 1100n) throw Error('Unexpected pool state');
-        $('free-progress').textContent = free + ' / 1,100';
-        $('paid-progress').textContent = paid + ' / 1,100';
+        if (free > 15000n || phase < 1n || phase > 3n) throw Error('Unexpected pool state');
+        currentPhase = Number(phase);
+        const limit = phase === 1n ? 1558 : 4000;
+        const count = phase === 1n ? paid : expanded;
+        $('free-progress').textContent = free + ' / 15,000';
+        $('paid-progress').textContent = phase === 3n ? say('第三阶段 · 无固定份数','Phase 3 · no fixed cap') : count + ' / ' + limit.toLocaleString('en-US');
         $('free-bar').value = Number(free);
-        $('paid-bar').value = Number(paid);
+        $('paid-bar').max = limit;
+        $('paid-bar').value = Number(count);
+        if ($('paid-price')) $('paid-price').firstChild.textContent = prices[currentPhase-1] + ' ';
+        if ($('paid-limit')) $('paid-limit').textContent = phase === 3n ? '—' : limit.toLocaleString('en-US');
+        $('copy-paid').disabled = phase === 2n && deadline === 0n;
         const blockNumber = BigInt(block.number).toString();
         const timestamp = new Date(Number(BigInt(block.timestamp)) * 1000);
         $('chain-update').textContent = say('数据区块 #','Data block #') + blockNumber +
           ' · ' + new Intl.DateTimeFormat(say('zh-CN','en-GB'),
             {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Shanghai'}).format(timestamp) +
           ' (UTC+8)';
-        $('window-state').textContent = closed ? say('创世纪已结束','Genesis is closed')
+        $('window-state').textContent = phase === 2n && deadline === 0n ? say('第二阶段等待 DAO 拨款','Expansion awaits DAO funding')
           : say('主网铸造已开放','Mainnet minting is open');
         return;
       } catch { /* Try the next public endpoint. */ }

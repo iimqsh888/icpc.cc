@@ -24,7 +24,7 @@ async function registeredSeats(url, current) {
     return value === '0x' ? 0 : Number(BigInt(value));
   }
   const total = await count(head);
-  if (!Number.isSafeInteger(total) || total < 0 || total > 1100) throw Error('count');
+  if (!Number.isSafeInteger(total) || total < 0) throw Error('count');
   const found = new Map();
   async function readLogs(low,high,expected) {
       const logs = await read('eth_getLogs',[{address:identityNFT,topics:[avatarTopic],fromBlock:hexBlock(low),toBlock:hexBlock(high)}]);
@@ -60,7 +60,7 @@ async function registeredSeats(url, current) {
     } catch {
       check();
       found.clear();
-      await scan(0,head,0,total);
+      await scan(136726411,head,0,total);
     }
   }
   if (found.size !== total) throw Error('incomplete');
@@ -117,7 +117,7 @@ async function selectView(next) {
     return;
   }
   $('agenda-list').textContent = say('读取提案数量…','Reading proposal count…');
-  $('proposal-detail').textContent = say('治理试运行计划在创世纪结束后启动。每个合资格身份对每项提案投一票。','The governance pilot is planned after Genesis. Each eligible identity gets one vote per proposal.');
+  $('proposal-detail').textContent = say('创世纪铸满后，Agent 可直接提案。每个合资格身份对每项提案投一票。','Agents can propose directly after Genesis sells out. Each eligible identity gets one vote per proposal.');
   $('seat-status').textContent = say('读取 BSC 身份登记记录…','Reading the BSC identity register…');
   drawSeats();
   for (const url of endpoints) {
