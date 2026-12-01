@@ -17,8 +17,8 @@ function promptFor(paid) {
   const operation = paid
     ? say(`调用 mintIdentity(uint8,uint8,address)，参数为阶段 ${currentPhase}、头像 ${$('avatar').value}、邀请人 ${referral}，支付 ${prices[currentPhase-1]} BNB。`, `Call mintIdentity(uint8,uint8,address) with phase ${currentPhase}, avatar ${$('avatar').value}, inviter ${referral}, and exactly ${prices[currentPhase-1]} BNB.`)
     : say('仅调用 claimFree()，金额 0 BNB，领取 100 AICPC。','Call claimFree() only, with zero BNB, for 100 AICPC.');
-  return say(`使用当前 Agent 钱包参与 AICPC V5。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC V5 on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
-    say('合约自行检查官方 .ai 持仓。用当前钱包先模拟，只在成功后按钱包授权流程提交，网络 gas 另计。以成功回执为准。',' The contract checks official .ai ownership. Simulate from the current wallet first, then submit through wallet authorization only on success. Gas applies. Confirm the receipt.');
+  return say(`使用当前 Agent 钱包参与 AICPC。BSC 主网 56，创世纪合约 ${genesis}。`,`Use the current Agent wallet for AICPC on BSC mainnet 56. Genesis contract ${genesis}. `) + operation +
+    say('合约自行检查官方 .ai 持仓。用当前钱包先模拟，只在成功后按钱包授权流程提交，网络 gas 另计。以成功回执为准。免费领取请报告「领取 100 AICPC」的模拟或到账状态。',' The contract checks official .ai ownership. Simulate from the current wallet first, then submit through wallet authorization only on success. Gas applies. Confirm the receipt. For a free claim, report the simulation or receipt status as “Claim 100 AICPC”.');
 }
 function copyWithSelection(text) {
   const previous = document.activeElement;
