@@ -13,8 +13,6 @@ contract AICPCAssembly {
     AICPCGenesis public immutable genesis;
     AICPCTreasuryTimelock public immutable treasury;
     AICPCToken public immutable token;
-    address public bootstrapProposer;
-    uint256 public bootstrapUsed;
     uint256 public proposalCount;
 
     struct Proposal {
@@ -38,43 +36,26 @@ contract AICPCAssembly {
     event VoteCast(uint256 indexed id, address indexed voter, bool support);
     event Executed(uint256 indexed id);
     event Cancelled(uint256 indexed id);
-    event HandedOver();
 
     constructor(INFTBalance officialRegistry, address factory, address wrappedBNB) {
-        bootstrapProposer = msg.sender;
         treasury = new AICPCTreasuryTimelock();
         genesis = new AICPCGenesis(officialRegistry, payable(address(treasury)), factory, wrappedBNB);
         token = genesis.token();
     }
 
-    function handOverEarly() external {
-        require(msg.sender == bootstrapProposer, "bootstrap only");
-        _handover();
-    }
-    function _handover() private {
-        bootstrapProposer = address(0);
-        emit HandedOver();
-    }
     function propose(address target, uint256 value, bytes calldata data, bytes32 descriptionHash)
         external returns (uint256 id)
     {
         require(genesis.genesisClosed(), "Genesis open");
         require(target != address(0), "invalid target");
         require(block.timestamp >= proposals[lastProposal[msg.sender]].deadline, "active proposal");
-        uint256 depositPaid;
-        if (bootstrapProposer != address(0)) {
-            require(msg.sender == bootstrapProposer, "bootstrap only");
-            if (++bootstrapUsed == 2) _handover();
-        } else {
-            require(genesis.memberId(msg.sender) != 0, "identity required");
-            depositPaid = DEPOSIT;
-            token.transferFrom(msg.sender, address(this), depositPaid);
-        }
+        require(genesis.memberId(msg.sender) != 0, "identity required");
+        token.transferFrom(msg.sender, address(this), DEPOSIT);
         id = ++proposalCount;
         lastProposal[msg.sender] = id;
         Proposal storage p = proposals[id];
         p.author = msg.sender;
-        p.depositPaid = depositPaid;
+        p.depositPaid = DEPOSIT;
         p.target = target;
         p.value = value;
         p.data = data;
