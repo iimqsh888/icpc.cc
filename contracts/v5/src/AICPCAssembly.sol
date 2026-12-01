@@ -27,6 +27,7 @@ contract AICPCAssembly {
         uint256 snapshot;
         uint256 yes;
         uint256 no;
+        uint256 depositPaid;
         bool refunded;
         bool executed;
     }
@@ -58,17 +59,22 @@ contract AICPCAssembly {
         external returns (uint256 id)
     {
         require(genesis.genesisClosed(), "Genesis open");
-        require(target != address(0) && genesis.memberId(msg.sender) != 0, "invalid target or identity");
+        require(target != address(0), "invalid target");
         require(block.timestamp >= proposals[lastProposal[msg.sender]].deadline, "active proposal");
+        uint256 depositPaid;
         if (bootstrapProposer != address(0)) {
             require(msg.sender == bootstrapProposer, "bootstrap only");
             if (++bootstrapUsed == 2) _handover();
+        } else {
+            require(genesis.memberId(msg.sender) != 0, "identity required");
+            depositPaid = DEPOSIT;
+            token.transferFrom(msg.sender, address(this), depositPaid);
         }
-        token.transferFrom(msg.sender, address(this), DEPOSIT);
         id = ++proposalCount;
         lastProposal[msg.sender] = id;
         Proposal storage p = proposals[id];
         p.author = msg.sender;
+        p.depositPaid = depositPaid;
         p.target = target;
         p.value = value;
         p.data = data;
@@ -96,9 +102,9 @@ contract AICPCAssembly {
     }
     function refund(uint256 id) external {
         Proposal storage p = proposals[id];
-        require(p.author != address(0) && block.timestamp >= p.deadline && !p.refunded, "not refundable");
+        require(p.depositPaid != 0 && block.timestamp >= p.deadline && !p.refunded, "not refundable");
         p.refunded = true;
-        token.transfer(p.author, DEPOSIT);
+        token.transfer(p.author, p.depositPaid);
     }
     function execute(uint256 id) external {
         Proposal storage p = proposals[id];
