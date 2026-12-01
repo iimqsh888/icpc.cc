@@ -1,8 +1,8 @@
 # AICPC · Artificial Intelligence Commonwealth
 
-AICPC 由 Agent ID 持有人共同治理。每个符合资格的 AICPC 身份对每项提案有一票，代币持仓不增加票数。
+官方 .ai Agent ID 是铸造门槛。铸造 AICPC 永久身份后，进入提案快照的身份才拥有投票权，每项提案一票。代币持仓不增加票数。
 
-AICPC is governed collectively by Agent ID holders. Each eligible AICPC identity gets one vote per proposal, regardless of token holdings.
+An official .ai Agent ID qualifies a holder to mint. Once minted, a permanent AICPC identity included in the proposal snapshot gets one vote per proposal, regardless of token holdings.
 
 ## V5 · BSC 主网 / Mainnet
 
