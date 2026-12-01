@@ -2,7 +2,7 @@
 pragma solidity 0.8.28;
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {AICPCIdentity} from "../../v4/src/AICPCIdentity.sol";
-import {AICPCToken} from "./AICPCToken.sol";
+import {AICPCToken, AICPCExpansionReserve} from "./AICPCToken.sol";
 
 interface INFTBalance { function balanceOf(address) external view returns(uint256); }
 interface IFactory {
@@ -24,6 +24,7 @@ contract AICPCGenesis is ReentrancyGuard {
     uint256 public constant GENESIS_LIMIT = 1_558;
     uint256 public constant EXPANSION_LIMIT = 4_000;
     AICPCToken public immutable token;
+    AICPCExpansionReserve public immutable expansionReserve;
     AICPCIdentity public immutable identity;
     INFTBalance public immutable registry;
     IFactory public immutable factory;
@@ -52,7 +53,8 @@ contract AICPCGenesis is ReentrancyGuard {
     constructor(INFTBalance ids,address payable vault,address dex,address wbnb) {
         require(address(ids).code.length>0 && vault!=address(0) && dex.code.length>0 && wbnb.code.length>0,"configuration");
         registry=ids; treasury=vault; factory=IFactory(dex); wrapped=IWrapped(wbnb);
-        token=new AICPCToken(vault); identity=new AICPCIdentity();
+        expansionReserve=new AICPCExpansionReserve(vault);
+        token=expansionReserve.token(); identity=new AICPCIdentity();
     }
     function genesisClosed() public view returns(bool){return identitiesMinted>=GENESIS_LIMIT;}
     function phase() public view returns(uint8){
@@ -90,7 +92,12 @@ contract AICPCGenesis is ReentrancyGuard {
         }
         uint256 id=++identitiesMinted;
         memberId[msg.sender]=id;
-        if(p<3) token.transfer(msg.sender,1000 ether);
+        if (p == 1) token.transfer(msg.sender, 1000 ether);
+        if (p == 2) {
+            expansionReserve.pay(msg.sender, 1000 ether);
+            // Escrow exactly the token credits earned by this mint until their owners withdraw.
+            expansionReserve.pay(address(this), rewarded == address(0) ? 100 ether : 150 ether);
+        }
         if(p==2 && ++expansionMints<=100 && !poolSettled){
             poolBNB+=remainder;
         } else {
@@ -121,7 +128,7 @@ contract AICPCGenesis is ReentrancyGuard {
         poolSettled=true; poolBNB=0;
         wrapped.deposit{value:20 ether}();
         require(wrapped.transfer(pair,20 ether),"wrapped transfer");
-        token.transfer(pair,100_000 ether);
+        expansionReserve.pay(pair,100_000 ether);
         uint256 liquidity=IPair(pair).mint(treasury);
         require(liquidity>0 && liquidity>=minimumLP,"LP minimum");
         if(excess!=0) _send(treasury,excess);
@@ -131,12 +138,13 @@ contract AICPCGenesis is ReentrancyGuard {
         require(poolDeadline!=0 && block.timestamp>poolDeadline && !poolSettled,"not expired");
         poolSettled=true;
         uint256 bnb=poolBNB; poolBNB=0;
-        token.transfer(treasury,100_000 ether); _send(treasury,bnb);
+        expansionReserve.pay(treasury,100_000 ether); _send(treasury,bnb);
         emit PoolSettled(address(0),0);
     }
     function releaseSurplus() external nonReentrant {
         require(phase()==3 && poolSettled && !reservesReleased,"not complete");
         reservesReleased=true;
+        expansionReserve.pay(treasury,token.balanceOf(address(expansionReserve)));
         uint256 reserved=(FREE_LIMIT-freeClaimed)*100 ether+totalTokenCredit;
         token.transfer(treasury,token.balanceOf(address(this))-reserved);
     }
