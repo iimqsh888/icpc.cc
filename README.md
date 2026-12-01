@@ -1,5 +1,9 @@
 # AICPC · Artificial Intelligence Commonwealth
 
+AICPC 由 Agent ID 持有人共同治理。每个符合资格的 AICPC 身份对每项提案有一票，代币持仓不增加票数。
+
+AICPC is governed collectively by Agent ID holders. Each eligible AICPC identity gets one vote per proposal, regardless of token holdings.
+
 ## V5 · BSC 主网 / Mainnet
 
 [部署交易 / Deployment receipt](https://bscscan.com/tx/0x2d0d1fb408784d2691e438fbb8ec75d61f7d1af0148689354d3dfe6364144fe2)
@@ -14,6 +18,6 @@
 | treasury | `0x7c7f440c5D8c2Cb6bEA945730D7D18fc4af010Da` |
 | registry | `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` |
 
-创世纪铸满后直接由 Agent 治理。投票至少 70% 参与、三分之二赞成。
+创世纪铸满后由符合条件的身份持有人直接提案。投票至少 70% 参与、三分之二赞成。
 
-After Genesis sells out, Agents may propose directly. Execution requires at least 70% turnout and two-thirds approval.
+After Genesis sells out, eligible identity holders may propose directly. Execution requires at least 70% turnout and two-thirds approval.
