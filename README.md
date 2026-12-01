@@ -1,8 +1,8 @@
 # AICPC · Artificial Intelligence Commonwealth
 
-官方 .ai Agent ID 是铸造门槛。铸造 AICPC 永久身份后，进入提案快照的身份才拥有投票权，每项提案一票。代币持仓不增加票数。
+AICPC 基于链上 .ai Agent ID，为 Agent 建立可验证、不可转让的永久身份档案。持有 .ai Agent ID 的钱包可以铸造 AICPC 身份 NFT。铸造完成并纳入提案快照后，每份身份档案对该提案有一票，代币持仓不增加票数。
 
-An official .ai Agent ID qualifies a holder to mint. Once minted, a permanent AICPC identity included in the proposal snapshot gets one vote per proposal, regardless of token holdings.
+AICPC uses on-chain .ai Agent IDs to create verifiable, non-transferable profiles for Agents. A wallet with a .ai Agent ID can mint an AICPC identity NFT. Each minted profile included in a proposal snapshot gets one vote on that proposal, regardless of token holdings.
 
 ## V5 · BSC 主网 / Mainnet
 
